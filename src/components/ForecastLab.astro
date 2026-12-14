@@ -1,0 +1,95 @@
+---
+const purchases = [['Coffee', 85], ['Lunch', 120], ['Train', 42]] as const;
+---
+<div class="lab forecast" data-forecast>
+  <div class="lab-controls">
+    <div class="lab-row">
+      <h3>Quick Add</h3>
+      <button class="mode" type="button" aria-pressed="true" aria-label="Simulate network connection">Online</button>
+    </div>
+    <div class="purchase-row" role="group" aria-label="Choose a purchase">
+      {purchases.map(([name, amount], i) => (
+        <button type="button" value={amount} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {name}<strong>฿{amount}</strong>
+        </button>
+      ))}
+    </div>
+    <button type="button" class="add-expense">+ Log coffee</button>
+    <p class="sync-note" role="status">Sample ledger · No changes saved</p>
+    <label>Day of the month <output id="day-label">15 / 30</output>
+      <input type="range" min="1" max="30" value="15" aria-label="Day of the month" />
+    </label>
+    <label>Current daily spend <output id="rate-label">฿400</output>
+      <input type="range" min="100" max="900" step="10" value="400" aria-label="Current daily spend" />
+    </label>
+  </div>
+  <div class="lab-result">
+    <p class="mono">Projected total</p>
+    <strong class="total" aria-live="polite">฿14,850</strong>
+    <div class="forecast-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <dl>
+      {['Spent so far', 'Bills still due', 'Estimated spending'].map(name => <div><dt>{name}</dt><dd></dd></div>)}
+    </dl>
+    <p class="explain"></p>
+    <button type="button" class="reset">Reset example ↺</button>
+  </div>
+</div>
+<script>
+  const lab = document.querySelector<HTMLElement>('[data-forecast]');
+  if (lab) {
+    const [day, rate] = lab.querySelectorAll('input');
+    const [dayLabel, rateLabel] = lab.querySelectorAll('output');
+    const presets = [...lab.querySelectorAll<HTMLButtonElement>('.purchase-row button')];
+    const save = lab.querySelector<HTMLButtonElement>('.add-expense')!;
+    const network = lab.querySelector('button.mode')!;
+    const message = lab.querySelector('.sync-note')!;
+    const currency = (n: number) => '฿' + Math.round(n).toLocaleString('en-US');
+    let choice = 0, extra = 0, queued = 0, connected = true;
+    function update() {
+      const days = Number(day.value);
+      const spent = days * Number(rate.value) + extra;
+      // A 30-day sample month with daily historical rates of 500, 400, 300.
+      const historical = (500 * 3 + 400 * 2 + 300) / 6;
+      const progress = days / 30;
+      const blended = historical * (1 - progress) + spent / days * progress;
+      const parts = [spent, 2600, Math.round(blended * (30 - days))];
+      const total = parts.reduce((sum, part) => sum + part, 0);
+      dayLabel.textContent = days + ' / 30';
+      rateLabel.textContent = currency(Number(rate.value));
+      lab!.querySelector('.total')!.textContent = currency(total);
+      lab!.querySelectorAll('dd').forEach((dd, i) => dd.textContent = currency(parts[i]));
+      lab!.querySelectorAll('i').forEach((bar, i) => bar.style.width = parts[i] * 100 / total + '%');
+      lab!.querySelector('.explain')!.textContent = days === 30
+        ? 'Month end. Only recorded expenses and bills still due count toward the total.'
+        : 'History contributes ' + Math.round((1 - progress) * 100) + '% of the daily estimate. Blending it with this month gives about ' + currency(blended) + ' a day for the remaining ' + (30 - days) + (days === 29 ? ' day.' : ' days.');
+      network.setAttribute('aria-pressed', String(connected));
+      network.textContent = connected ? 'Online' : 'Offline';
+      presets.forEach((button, i) => button.setAttribute('aria-pressed', String(i === choice)));
+      save.textContent = '+ Log ' + ['coffee', 'lunch', 'train fare'][choice];
+    }
+    presets.forEach((button, i) => button.addEventListener('click', () => { choice = i; update(); }));
+    save.addEventListener('click', () => {
+      const amount = Number(presets[choice].value);
+      extra += amount;
+      if (!connected) queued++;
+      message.textContent = currency(amount) + ' added · ' + (connected ? 'Sample ledger synced' : queued + ' queued offline');
+      update();
+    });
+    network.addEventListener('click', () => {
+      connected = !connected;
+      message.textContent = connected ? (queued ? 'Replayed ' + queued + ' in order · Sample ledger synced' : 'Back online · Queue empty') : 'Offline · New expenses will queue here';
+      if (connected) queued = 0;
+      update();
+    });
+    lab.querySelector('.reset')!.addEventListener('click', () => {
+      choice = extra = queued = 0;
+      connected = true;
+      day.value = day.defaultValue;
+      rate.value = rate.defaultValue;
+      message.textContent = 'Sample ledger · No changes saved';
+      update();
+    });
+    lab.addEventListener('input', update);
+    update();
+  }
+</script>

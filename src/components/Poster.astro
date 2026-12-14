@@ -1,9 +1,9 @@
 ---
-// A project cover. Every cover shares one frame so the three projects read as
-// a set: either an illustration, or a dark poster with a single glowing mark.
+// The gallery and case studies share a 16:9 frame and transition by project slug.
 import type { Project } from '../data/site';
 import Cover from './Cover.astro';
 import Subu from './Subu.astro';
+import SpendingPreview from './SpendingPreview.astro';
 import DotesyLogo from './DotesyLogo.astro';
 
 interface Props {
@@ -15,7 +15,7 @@ const { project, index, eager = false } = Astro.props;
 const { cover } = project;
 ---
 
-<div class="cover" data-cover={cover?.type ?? 'generated'}>
+<div class="cover" style={`view-transition-name: poster-${project.slug}`} data-cover={cover?.type ?? 'generated'}>
   <div class="cover-inner">
     {
       cover?.type === 'image' && (
@@ -30,14 +30,7 @@ const { cover } = project;
     {
       cover?.type === 'subu' && (
         <div class="poster poster-subu">
-          <div class="poster-glow" />
-          <svg class="poster-rings" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g fill="none" stroke="currentColor">
-              {[70, 130, 190, 250, 310, 370, 430].map((r) => (
-                <circle cx="400" cy="235" r={r} />
-              ))}
-            </g>
-          </svg>
+          <SpendingPreview />
           <div class="poster-art">
             <Subu />
           </div>
@@ -47,8 +40,18 @@ const { cover } = project;
     {
       cover?.type === 'dotesy' && (
         <div class="poster poster-dotesy">
-          <div class="poster-glow" />
-          <div class="poster-dots" />
+          <svg class="odds-waves" viewBox="0 0 800 450" fill="none" stroke="currentColor" aria-hidden="true">
+            {[0, 180].map((angle) => (
+              <g transform={`rotate(${angle} 400 225)`}>
+                {Array.from({ length: 25 }, (_, n) => (
+                  <path
+                    opacity={1 - n / 32}
+                    d={`M-50 ${260 - n * 9}C180 ${-80 - n * 12} 490 ${290 - n * 9} 860 ${-115 + n * 12}`}
+                  />
+                ))}
+              </g>
+            ))}
+          </svg>
           <div class="poster-art">
             <DotesyLogo />
           </div>

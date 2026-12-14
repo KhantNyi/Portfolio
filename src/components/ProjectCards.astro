@@ -1,0 +1,106 @@
+---
+import Poster from './Poster.astro';
+import Icon from './Icon.astro';
+import Graphic from './Graphic.astro';
+import Illustration from './Illustration.astro';
+import type { Project } from '../data/site';
+
+interface Props { project: Project; index: number }
+const { project: p, index } = Astro.props;
+const story = p.story!;
+---
+<article class="study" style={`--pa:${p.accent}`}>
+  <a class="back-link mono" href="/#work">← All work</a>
+  <header class="study-intro">
+    <div>
+      <p class="mono">{p.kind} / {p.year}</p>
+      <h1>{p.title}</h1>
+      <p class="study-role">{p.role}</p>
+    </div>
+    <div>
+      <p>{p.description}</p>
+      <ul class="tags mono">
+        {p.tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+      <div class="project-links">
+        {p.links.map((link) => (
+          <a href={link.href} target="_blank" rel="noopener noreferrer">
+            {link.label} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </header>
+  <Poster project={p} index={index} eager />
+
+  <section class="card card-problem">
+    <div class="card-inner">
+      <header class="card-head mono">
+        <h2>(01) Problem</h2>
+        <span>{p.title}</span>
+      </header>
+      <div class="card-body">
+        <p class="card-statement">{story.problem}</p>
+        <Illustration name={story.problemArt} />
+      </div>
+    </div>
+  </section>
+
+  <section class="card card-solution">
+    <div class="card-inner">
+      <header class="card-head mono">
+        <h2>(02) Solution</h2>
+        <span>{p.title}</span>
+      </header>
+      <ol class="card-body steps">
+        {story.solution.map((s, n) => (
+          <li style={`--n:${n}`}>
+            <span class="step-icon">
+              <Icon name={s.icon} />
+            </span>
+            <span class="mono">Step {n + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="card card-challenges">
+    <div class="card-inner">
+      <header class="card-head mono">
+        <h2>(03) Challenges</h2>
+        <span>{p.title}</span>
+      </header>
+      <ol class="card-body">
+        {story.challenges.map((c, n) => (
+          <li style={`--n:${n}`}>
+            <div class="g-tile">
+              <Graphic name={c.art} />
+            </div>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="card card-stack">
+    <div class="card-inner">
+      <header class="card-head mono">
+        <h2>(04) Stack</h2>
+        <span>{p.title}</span>
+      </header>
+      <dl class="card-body">
+        {story.stack.map((s) => (
+          <div>
+            <dt class="mono">{s.group}</dt>
+            <dd>{s.items}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</article>

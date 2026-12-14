@@ -12,7 +12,7 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
-const initials = `${site.name.first[0]}${site.name.last[0]}`;
+const initials = `${site.name.first} ${site.name.last}`.split(' ').map((part) => part[0]).join('');
 ---
 
 <!doctype html>
@@ -23,25 +23,35 @@ const initials = `${site.name.first[0]}${site.name.last[0]}`;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0b0a" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script is:inline>
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('js');
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
       }
-    </script>
+    </style>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
     <div class="grain" aria-hidden="true"></div>
     <div class="progress" aria-hidden="true"></div>
 
     <header class="nav">
-      <a class="nav-mark" href="/" aria-label="Home">{initials}</a>
+      <a class="nav-mark" href="/" aria-label="Home">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true">
+          {[0, 30, 60, 90, 120, 150].map((angle) => <path d="M16 0v32" transform={`rotate(${angle} 16 16)`} />)}
+        </svg>
+        {initials}
+      </a>
       <nav aria-label="Main">
         <a href="/#work">Work</a>
         <a href="/about">About</a>
         <a href="/blog">Blog</a>
-        <a href="/#contact">Contact</a>
       </nav>
+      <a class="nav-contact" href="/#contact">
+        <span>Get in touch</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M4 16 16 4M4 4h12v12" />
+        </svg>
+      </a>
     </header>
 
     <main id="top">

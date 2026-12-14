@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import ProjectCards from '../../components/ProjectCards.astro';
+import CaseStudy from '../../components/CaseStudy.astro';
+import { site } from '../../data/site';
+import { studies } from '../../data/studies';
+
+export function getStaticPaths() {
+  return site.projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, index },
+  }));
+}
+
+const { project: p, index } = Astro.props;
+const study = studies[p.slug];
+const next = site.projects[(index + 1) % site.projects.length];
+---
+
+<Base title={`${p.title} — ${site.name.first} ${site.name.last}`} description={p.summary}>
+  {study ? (
+    <CaseStudy project={p} study={study} index={index} />
+  ) : (
+    <ProjectCards project={p} index={index} />
+  )}
+
+  <a class="big-link" href={`/work/${next.slug}/`}>
+    <span class="mono">Next project</span>
+    <span class="big-link-title">{next.title} <em aria-hidden="true">→</em></span>
+  </a>
+  <div class="page-footer">
+    <Footer />
+  </div>
+</Base>

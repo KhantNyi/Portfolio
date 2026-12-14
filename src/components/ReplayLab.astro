@@ -1,0 +1,129 @@
+<div class="lab replay" data-replay>
+  <div class="lab-controls">
+    <svg viewBox="0 0 640 370" role="img" aria-label="Illustrated replay tracking a scooter along a campus road">
+      <defs>
+        <linearGradient id="sky" x2="0%" y2="100%">
+          <stop stop-color="#668abc"/><stop offset="1" stop-color="#c1d6ef"/>
+        </linearGradient>
+        <linearGradient id="asphalt" x2="0%" y2="100%">
+          <stop stop-color="#6d7886"/><stop offset="1" stop-color="#2c3542"/>
+        </linearGradient>
+        <g id="tree">
+          <path fill="#493e3b" d="M-5 0v-92H5V0z"/>
+          <circle cy="-113" r="50" fill="#21474c"/><circle cy="-96" cx="19" r="31" fill="#306359"/>
+          <circle cy="-133" cx="12" r="31" fill="#4b8278"/>
+        </g>
+      </defs>
+      <rect width="640" height="170" fill="url(#sky)"/>
+      {[0,1,2,3,4,5,6,7,8].map(i => (
+        <g transform={`translate(${i * 76} ${35 + 22 * (i % 4)})`}>
+          <rect width="71" height="130" fill={i % 2 ? '#8fa6bb' : '#b4c0c9'}/>
+          {[12,31,50,69,88].map(y => <rect x="7" y={y} width="56" height="8" fill="#597491"/>)}
+        </g>
+      ))}
+      <path d="M0 144H640V370H0z" fill="#497663"/>
+      <path d="M284 144H358L740 370H-100z" fill="#acb7bd"/>
+      <path d="M295 144H348L659 370H-16z" fill="url(#asphalt)"/>
+      {[0,1,2,3,4,5].map(i => (
+        <g>
+          <use href="#tree" transform={`translate(${269-i*i*10} ${145+i*i*3}) scale(${0.18+i*i*0.047})`} />
+          <use href="#tree" transform={`translate(${374+i*i*10} ${145+i*i*3}) scale(${0.15+i*i*0.041})`} />
+        </g>
+      ))}
+      <path d="M320 152v8m0 6v13m0 12v22m0 21v38m0 36v58" stroke="#d8cbad" stroke-width="6"/>
+      <path d="M114 310 14 219M537 210l90 92" stroke="#102c3a" stroke-width="23" opacity=".17"/>
+      <g data-track>
+        <rect x="-9" y="-37" width="18" height="37" rx="6" fill="#131824"/>
+        <path d="M-22-50q-14 5-5 22h54q9-17-5-22z" fill="#d6dce3"/>
+        <path d="M-24-53h48l-4 18h-40z" fill="#d94547"/>
+        <path d="M-22-57v-31l-18 24m62 7v-31l18 24" fill="none" stroke="#192433" stroke-width="12" stroke-linecap="round"/>
+        <rect x="-24" y="-99" width="48" height="48" rx="14" fill="#45648d"/>
+        <circle cy="-111" r="17" fill="#212532"/>
+        <rect x="-14" y="-36" width="28" height="12" rx="2" fill="#f2ebdd"/>
+        <g class="boxes" fill="none" stroke-width="2">
+          <path d="M-50-140h100V5H-50z" stroke="#64e6ff"/>
+          <path d="M-22-135h44v45h-44z" stroke="#fd956d"/>
+          <path d="M-17-39h34v18h-34z" stroke="#9df6b8"/>
+          <rect x="-51" y="-165" width="102" height="25" fill="#64e6ff"/>
+          <text x="0" y="-147" text-anchor="middle" font-size="16" fill="#121922" font-family="monospace">TRACK 01</text>
+        </g>
+      </g>
+      <rect x="15" y="15" rx="6" width="141" height="30" fill="#091422db"/>
+      <text x="28" y="35" fill="white" font-size="14" font-family="monospace">SIMULATION 01</text>
+    </svg>
+    <div class="player">
+      <button type="button" class="play">Play</button>
+      <input type="range" min="0" max="6" step="0.05" value="1.4" aria-label="Replay time in seconds"/>
+      <output>1.40 s</output>
+    </div>
+    <button type="button" class="toggle-boxes" aria-pressed="true">Hide overlays</button>
+  </div>
+  <div class="lab-result">
+    <p class="mono">Track 01 · simulated</p>
+    <h3 data-phase></h3>
+    <p class="replay-description"></p>
+    <ol>
+      {['Follow motorcycle', 'Check more frames', 'Compare plate crops', 'Queue for review'].map((label, i) =>
+        <li><button type="button"><span>0{i + 1}</span>{label}</button></li>
+      )}
+    </ol>
+  </div>
+</div>
+<script>
+  const replay = document.querySelector<HTMLElement>('[data-replay]');
+  if (replay) {
+    const input = replay.querySelector('input')!;
+    const play = replay.querySelector('.play')!;
+    const toggle = replay.querySelector('.toggle-boxes')!;
+    const track = replay.querySelector('[data-track]')!;
+    const boxes = replay.querySelector<SVGGElement>('.boxes')!;
+    const steps = [...replay.querySelectorAll('li button')];
+    const stops = [0, 1, 2.6, 5.5];
+    const phases = [
+      ['One rider, one track.', 'A motorcycle enters the scene. The tracker maintains an identity as the bike moves away from the camera.'],
+      ['A closer look.', 'A possible missing helmet prompts more frequent samples. Multiple observations help separate a persistent signal from a fleeting one.'],
+      ['Wait for a clearer view.', 'The plate gets smaller as the rider moves away. The system can compare earlier crops instead of relying on the latest frame.'],
+      ['A human decision.', 'The candidate reaches a reviewer with its timestamp and images. The reviewer can accept or reject it. This animation uses no real recording or plate.'],
+    ];
+    let frame = 0, start = 0, previous = -1;
+    function draw(seconds: number) {
+      const scale = 1.13 / (1 + seconds * 0.45);
+      track.setAttribute('transform', 'translate(' + (320 + 91 * scale) + ' ' + (144 + 183 * scale) + ') scale(' + scale + ')');
+      input.value = String(seconds);
+      replay!.querySelector('output')!.textContent = seconds.toFixed(2) + ' s';
+      const k = stops.reduce((n, stop, i) => seconds >= stop ? i : n, 0);
+      if (k === previous) return;
+      previous = k;
+      replay!.querySelector('[data-phase]')!.textContent = phases[k][0];
+      replay!.querySelector('.replay-description')!.textContent = phases[k][1];
+      steps.forEach((step, i) => step.setAttribute('aria-pressed', String(i === k)));
+    }
+    function pause() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      play.textContent = Number(input.value) >= 6 ? 'Replay' : 'Play';
+    }
+    function tick(now: number) {
+      const seconds = Math.min(6, Math.max(0, (now - start) / 1000));
+      draw(seconds);
+      if (seconds === 6) pause();
+      else frame = requestAnimationFrame(tick);
+    }
+    play.addEventListener('click', () => {
+      if (frame) return pause();
+      start = performance.now() - (Number(input.value) >= 6 ? 0 : Number(input.value) * 1000);
+      play.textContent = 'Pause';
+      frame = requestAnimationFrame(tick);
+    });
+    steps.forEach((button, i) => button.addEventListener('click', () => { draw(stops[i]); pause(); }));
+    input.addEventListener('input', () => { pause(); draw(Number(input.value)); });
+    toggle.addEventListener('click', () => {
+      const visible = toggle.getAttribute('aria-pressed') === 'false';
+      boxes.style.visibility = visible ? 'visible' : 'hidden';
+      toggle.setAttribute('aria-pressed', String(visible));
+      toggle.textContent = visible ? 'Hide overlays' : 'Show overlays';
+    });
+    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause(); }).observe(replay);
+    draw(Number(input.value));
+  }
+</script>

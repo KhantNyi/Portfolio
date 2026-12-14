@@ -1,0 +1,97 @@
+---
+const rows = ['01000010','01111110','11111111','10111101','11100111','01111110','01011010','00000000'];
+---
+<div class="lab pixel-lab" data-pixels>
+  <div class="lab-controls">
+    <div class="lab-row">
+      <h3>Draw a cat</h3>
+      <button type="button" class="restore">Reset ↺</button>
+    </div>
+    <div class="sprite-editor">
+      <div class="sprite" role="group" aria-label="Toggle pixels">
+        {rows.map((row, r) => row.split('').map((value, col) => (
+          <button type="button" tabindex={r === 0 && col === 0 ? 0 : -1} aria-pressed={value === '1' ? 'true' : 'false'} aria-label={`Row ${r+1}, column ${col+1}`}></button>
+        )))}
+      </div>
+      <pre aria-label="Sprite pixels in binary">{rows.join('\n')}</pre>
+    </div>
+    <p>Tap a square or use the arrow keys and Space. Each 1 draws a pink pixel and each 0 leaves a gap.</p>
+  </div>
+  <div class="lab-result">
+    <p class="mono">Web Audio · Mini synth</p>
+    <h3>Play a melody.</h3>
+    <div class="notes-keys">
+      {['C4','D4','E4','G4','A4','C5'].map(note => <button type="button">{note}</button>)}
+    </div>
+    <div class="lab-row">
+      <button type="button" class="melody">▶ Play tune</button>
+      <output aria-live="polite">Sound off</output>
+    </div>
+    <p>Choose a key to hear a short square wave. Each note fades out on its own.</p>
+  </div>
+</div>
+<script>
+  const pixel = document.querySelector<HTMLElement>('[data-pixels]');
+  if (pixel) {
+    const cells = [...pixel.querySelectorAll<HTMLButtonElement>('.sprite button')];
+    const values = cells.map(cell => Number(cell.getAttribute('aria-pressed') === 'true'));
+    const original = [...values];
+    const render = () => {
+      cells.forEach((cell, i) => cell.setAttribute('aria-pressed', String(!!values[i])));
+      pixel.querySelector('pre')!.textContent = values.join('').match(/.{8}/g)!.join('\n');
+    };
+    cells.forEach((cell, i) => {
+      cell.addEventListener('click', () => { values[i] ^= 1; render(); });
+      cell.addEventListener('focus', () => cells.forEach(c => c.tabIndex = c === cell ? 0 : -1));
+      cell.addEventListener('keydown', e => {
+        const move: Record<string, number> = {
+          ArrowUp: -8, ArrowDown: 8, ArrowLeft: i % 8 ? -1 : 0, ArrowRight: i % 8 === 7 ? 0 : 1,
+        };
+        if (!(e.key in move)) return;
+        e.preventDefault();
+        cells[i + move[e.key]]?.focus();
+      });
+    });
+    pixel.querySelector('.restore')!.addEventListener('click', () => { values.splice(0, values.length, ...original); render(); });
+    const keys = [...pixel.querySelectorAll('.notes-keys button')];
+    const play = pixel.querySelector('.melody')!;
+    const note = pixel.querySelector('output')!;
+    let audio: AudioContext | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+    function stop() {
+      clearTimeout(timer);
+      keys.forEach(key => key.classList.remove('playing'));
+      play.textContent = '▶ Play tune';
+      note.textContent = 'Sound off';
+    }
+    function playNotes(notes: number[]) {
+      stop();
+      if (!window.AudioContext) { note.textContent = 'Audio unavailable'; return; }
+      audio ??= new AudioContext();
+      void audio.resume();
+      const ctx = audio;
+      if (notes.length > 1) play.textContent = '■ Stop tune';
+      function next() {
+        const k = notes.shift();
+        if (k === undefined) return stop();
+        keys.forEach((key, i) => key.classList.toggle('playing', i === k));
+        const frequency = 440 * 2 ** ([-9, -7, -5, -2, 0, 3][k] / 12);
+        note.textContent = keys[k].textContent + ' · ' + Math.round(frequency) + ' Hz';
+        const wave = ctx.createOscillator(), gain = ctx.createGain(), time = ctx.currentTime;
+        wave.type = 'square';
+        wave.frequency.value = frequency;
+        gain.gain.setValueAtTime(0, time);
+        gain.gain.linearRampToValueAtTime(0.065, time + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.27);
+        wave.connect(gain).connect(ctx.destination);
+        wave.start(time);
+        wave.stop(time + 0.28);
+        timer = setTimeout(next, notes.length ? 195 : 550);
+      }
+      next();
+    }
+    keys.forEach((key, i) => key.addEventListener('click', () => playNotes([i])));
+    play.addEventListener('click', () => play.textContent?.includes('Stop') ? stop() : playNotes([0,2,3,4,3,2,1,0,2,3,5,4,3,2,1,0]));
+    window.addEventListener('pagehide', stop);
+  }
+</script>

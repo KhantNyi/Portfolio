@@ -1,0 +1,134 @@
+---
+import Poster from './Poster.astro';
+import { site } from '../data/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+  <header class="work-head" id="glance">
+    <h2 id="work-title">Selected <em>work</em><sup class="mono">({pad(site.projects.length)})</sup></h2>
+    <div class="view-switch" role="group" aria-label="Project layout" hidden>
+      <button type="button" data-view="showcase" aria-pressed="true" title="Showcase">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C9 5 11 7 16 8 11 9 9 11 8 16 7 11 5 9 0 8 5 7 7 5 8 0Z"/>
+        </svg>
+        Showcase
+      </button>
+      <button type="button" data-view="gallery" aria-pressed="false" title="Gallery">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/>
+        </svg>
+        Gallery
+      </button>
+      <button type="button" data-view="list" aria-pressed="false" title="List">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M1 3h14M1 8h14M1 13h14"/>
+        </svg>
+        List
+      </button>
+    </div>
+  </header>
+
+  <div class="projects as-showcase">
+    <div class="product-render" aria-hidden="true"><canvas></canvas></div>
+    {site.projects.map((p, i) => (
+      <article class="project" id={p.slug} style={`--pa:${p.accent}`}>
+        <div class="project-stage">
+          <div class="project-visual">
+            <Poster project={p} index={i} />
+            <span class="view-hint" aria-hidden="true">View case study <span>↗</span></span>
+            <span class="drag-hint" aria-hidden="true">
+              <svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M6 3 1 8l5 5m20 0 5-5-5-5M1 8h30"/>
+              </svg>
+              Drag to rotate
+            </span>
+          </div>
+          <div class="project-info">
+            <div class="project-label">
+              <span class="project-count mono" aria-hidden="true">{pad(i + 1)}</span>
+              <h3>
+                <a href={`/work/${p.slug}/`} aria-label={`${p.title} case study`}>
+                  {p.title}
+                  <svg class="study-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path d="M3 12h18m-8-8 8 8-8 8" />
+                  </svg>
+                </a>
+              </h3>
+            </div>
+            <p class="project-headline">{p.headline[0]}<br /><span>{p.headline[1]}</span></p>
+            <p class="project-summary">{p.summary}</p>
+            <div class="project-actions">
+              <a class="project-study" href={`/work/${p.slug}/`} aria-label={`Explore ${p.title} case study`}>View case study</a>
+              <a class="project-visit" href={p.links[0].href} target="_blank" rel="noopener noreferrer"
+                aria-label={`${p.links[0].label} — ${p.title} (opens in a new tab)`}>
+                {p.links[0].label}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <path d="M4 20 20 4M4 4h16v16"/>
+                </svg>
+              </a>
+            </div>
+            <span class="project-kind mono">{p.kind}</span>
+            <span class="project-year mono">{p.year}</span>
+          </div>
+        </div>
+      </article>
+    ))}
+    <nav class="chapter-nav" aria-label="Jump to project">
+      {site.projects.map((p) => (
+        <a href={`#${p.slug}`} aria-label={p.title} style={`--pa:${p.accent}`}>
+          <span aria-hidden="true"></span>{p.title}
+        </a>
+      ))}
+    </nav>
+  </div>
+</section>
+
+<script>
+  import { setupShowcase } from '../scripts/showcase';
+
+  const toggle = document.querySelector<HTMLElement>('.view-switch')!;
+  const projects = document.querySelector<HTMLElement>('.projects')!;
+  const choices = toggle.querySelectorAll<HTMLButtonElement>('button');
+
+  const showcase = setupShowcase(projects);
+  function switchView(view: string) {
+    projects.classList.toggle('as-list', view === 'list');
+    projects.classList.toggle('as-showcase', view === 'showcase');
+    showcase(view === 'showcase');
+    choices.forEach((choice) => {
+      choice.setAttribute('aria-pressed', String(choice.dataset.view === view));
+    });
+  }
+
+  // Keep the same layout when returning from a case study in this tab.
+  let initialView = 'showcase';
+  try {
+    const saved = sessionStorage.getItem('project-layout');
+    if (saved === 'list' || saved === 'gallery') initialView = saved;
+  } catch {
+    // Storage can be disabled. The controls still work for this visit.
+  }
+  switchView(initialView);
+  toggle.hidden = false;
+  choices.forEach((choice) => {
+    choice.addEventListener('click', () => {
+      if (choice.getAttribute('aria-pressed') === 'true') return;
+      const update = () => {
+        const view = choice.dataset.view!;
+        switchView(view);
+        try {
+          sessionStorage.setItem('project-layout', view);
+        } catch {
+          // No persistence in storage-restricted browsers.
+        }
+      };
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(update);
+      } else {
+        update();
+      }
+    });
+  });
+</script>
