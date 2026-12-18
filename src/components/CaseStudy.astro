@@ -6,6 +6,7 @@ import Poster from './Poster.astro';
 import ForecastLab from './ForecastLab.astro';
 import ReplayLab from './ReplayLab.astro';
 import PixelLab from './PixelLab.astro';
+import TechStack from './TechStack.astro';
 import '../styles/study.css';
 
 interface Props { project: Project; index: number; study: Study }
@@ -27,6 +28,7 @@ const code = (file: string) => repo + '/blob/main/' + file;
         {finance ? <>Athone <em>Sayate</em></> : safe ? <>Safe<em>Ride</em></> : <>Tabi<em>.</em></>}
       </h1>
       <p class="lead">{s.intro}</p>
+      <TechStack rationale={p.stackRationale} />
       <div class="case-links">
         <a class="primary-link" href="#demo">{safe ? 'Explore replay' : finance ? 'Try the forecast' : 'Pixel studio'} ↓</a>
         <a href={p.links[0].href} target="_blank" rel="noopener noreferrer">{p.links[0].label} ↗</a>

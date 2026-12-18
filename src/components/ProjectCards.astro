@@ -3,6 +3,7 @@ import Poster from './Poster.astro';
 import Icon from './Icon.astro';
 import Graphic from './Graphic.astro';
 import Illustration from './Illustration.astro';
+import TechStack from './TechStack.astro';
 import type { Project } from '../data/site';
 
 interface Props { project: Project; index: number }
@@ -19,6 +20,7 @@ const story = p.story!;
     </div>
     <div>
       <p>{p.description}</p>
+      <TechStack rationale={p.stackRationale} />
       <ul class="tags mono">
         {p.tags.map((tag) => <li>{tag}</li>)}
       </ul>

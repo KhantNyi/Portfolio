@@ -1,0 +1,30 @@
+---
+interface Props { rationale: string }
+const { rationale } = Astro.props;
+---
+
+<section class="tech-stack">
+  <h2 class="mono">Tech stack</h2>
+  <p>{rationale}</p>
+</section>
+
+<style>
+  .tech-stack {
+    margin-top: 1.5rem;
+    max-width: 32rem;
+  }
+
+  .tech-stack h2.mono {
+    margin-bottom: .5rem;
+    font: 500 .75rem/1.4 var(--mono);
+    letter-spacing: .06em;
+    color: var(--tint, var(--pa));
+  }
+
+  .tech-stack p {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: #c1bfb9;
+    text-wrap: pretty;
+  }
+</style>

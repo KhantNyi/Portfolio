@@ -65,6 +65,8 @@ export interface Project {
   summary: string;
   /** Introduction on the project page. */
   description: string;
+  /** Why the main tools fit this project. */
+  stackRationale: string;
   tags: string[];
   year: string;
   /** What kind of thing it is, e.g. "Progressive web app". */
@@ -91,7 +93,7 @@ export interface Project {
 
 export const site = {
   name: { first: 'Khant Nyi', last: 'Thu' },
-  role: 'Full-stack software engineer',
+  role: 'Computer Science Student',
   location: 'Bangkok, Thailand',
   email: 'khantnyithu@gmail.com',
 
@@ -99,11 +101,11 @@ export const site = {
   portrait: '/portrait.jpg',
 
   // One line under your name in the hero.
-  tagline: 'I design and build reliable software, from the database to the last pixel.',
+  tagline: 'I like building things, figuring out how they work, and watching ideas come to life. Always curious, always learning.',
 
   // The large statement in the About section. Two or three sentences reads best.
   about:
-    'I am a full-stack engineer who likes building things and seeing them come to life. I care about systems that stay fast as they grow, interfaces that feel intuitive, and architecture that scales. These are a few things I have built on my own time.',
+    'I love to learn new things and build useful software. I’m currently building side projects and open to new work.',
 
   facts: [
     { label: 'Currently', value: 'Building side projects and open to new work' },
@@ -120,6 +122,8 @@ export const site = {
       summary: 'Track spending offline, forecast the month ahead and get reminders before bills are due.',
       description:
         'Athone Sayate ("Expenses" in Burmese) is a personal expense tracker built as an installable progressive web app. Log spending in a couple of taps, see where the month is heading before it gets away from you, and keep recurring bills from going unnoticed.',
+      stackRationale:
+        'I built the Next.js app as a PWA so I could log expenses offline. When purchases sync, row-level security in Supabase keeps each person’s ledger private.',
       tags: ['Next.js', 'TypeScript', 'Supabase', 'PWA'],
       year: '2026',
       kind: 'Progressive web app',
@@ -138,6 +142,8 @@ export const site = {
       summary: 'Computer vision that spots riders without helmets and reads their plates.',
       description:
         'SafeRide is a senior-project computer vision web app for detecting motorcycle helmet violations and capturing license plate evidence.',
+      stackRationale:
+        'I paired YOLO with ByteTrack so SafeRide could check the same rider across several frames. PaddleOCR reads multiple images of the plate so the system can compare readings when a digit is blurry.',
       tags: ['Next.js', 'FastAPI', 'YOLO', 'PaddleOCR'],
       year: '2026',
       kind: 'Computer vision web app',
@@ -153,6 +159,8 @@ export const site = {
       summary: 'Predict esports results, challenge friends and climb the leaderboard.',
       description:
         'An esports prediction market web app with fantasy currency and a custom betting engine. Users can place bets on the outcome of esports matches, and the app uses a custom algorithm to calculate odds and payouts.',
+      stackRationale:
+        'I chose Postgres on Supabase so a balance change and its ledger entry could succeed or fail together. GitHub Actions lets me check results about every ten minutes without running a server around the clock.',
       tags: ['Next.js', 'TypeScript', 'Supabase', 'Web Push'],
       year: '2026',
       kind: 'Progressive web app',
@@ -200,6 +208,8 @@ export const site = {
       summary: 'A slow, no-fail pixel-art journey through Japan, drawn and scored entirely in code.',
       description:
         'Tabi ("journey" in Japanese) is a top-down pixel-art game about wandering Japan with nothing to win or lose. Ride the train between districts, step into shops and temples, collect stamps and pet the cats.',
+      stackRationale:
+        'I wanted to make the art and music entirely in code. With JavaScript, I could draw each street pixel by pixel on Canvas and use Web Audio to play the soundtrack note by note.',
       tags: ['JavaScript', 'Canvas', 'Web Audio', 'WebRTC'],
       year: '2026',
       kind: 'Browser game',
