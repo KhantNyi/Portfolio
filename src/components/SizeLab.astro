@@ -1,0 +1,45 @@
+---
+const items = [
+  { name: 'Phone', width: 7.5, height: 15 },
+  { name: 'A5 notebook', width: 14.8, height: 21 },
+  { name: 'A4 sheet', width: 21, height: 29.7 },
+];
+---
+<div class="lab size-guide">
+  <div>
+    <h3>Shwe · 26 × 20 × 11 cm</h3>
+    <p>Choose an object to compare its height with the bag.</p>
+    <div class="purchase-row">
+      {items.map((item, i) => (
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{item.name}</button>
+      ))}
+    </div>
+    <p>Allow room for the lining and the opening when deciding what fits.</p>
+  </div>
+  <div class="lab-result" aria-live="polite">
+    {items.map(({name, width, height}, i) => (
+      <figure hidden={i !== 0}>
+        <svg viewBox="0 0 340 330" aria-hidden="true">
+          <rect x="40" y="110" width="260" height="200" rx="22" fill="currentColor" fill-opacity=".09" stroke="currentColor" stroke-width="2"/>
+          <path d="M40 186Q170 245 300 186" stroke="currentColor" fill="none"/>
+          <rect x={170-width*5} y={310-height*10} width={width*10} height={height*10} rx={i === 0 ? 12 : 3} fill="var(--pa)" fill-opacity=".5" stroke="var(--pa)" stroke-width="2"/>
+          <path d="M15 110H325" stroke="currentColor" stroke-dasharray="4 5"/>
+        </svg>
+        <figcaption>{name} · {width} × {height} cm<br/>{Number(Math.abs(height-20).toFixed(1))} cm {height > 20 ? 'taller' : 'shorter'} than the bag</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+<style>
+  figure { margin: 0; text-align: center; }
+  svg { width: min(100%, 19rem); }
+  figcaption { line-height: 1.6; }
+</style>
+<script>
+  const buttons = document.querySelectorAll('.size-guide button');
+  const figures = document.querySelectorAll<HTMLElement>('.size-guide figure');
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    buttons.forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === index)));
+    figures.forEach((figure, i) => { figure.hidden = i !== index; });
+  }));
+</script>

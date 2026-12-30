@@ -61,8 +61,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <p class="project-summary">{p.summary}</p>
             <div class="project-actions">
               <a class="project-study" href={`/work/${p.slug}/`} aria-label={`Explore ${p.title} case study`}>View case study</a>
-              <a class="project-visit" href={p.links[0].href} target="_blank" rel="noopener noreferrer"
-                aria-label={`${p.links[0].label} — ${p.title} (opens in a new tab)`}>
+              <a class="project-visit" href={p.links[0].href} target={p.links[0].href.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer"
+                aria-label={`${p.links[0].label} — ${p.title}${p.links[0].href.startsWith('/') ? '' : ' (opens in a new tab)'}`}>
                 {p.links[0].label}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                   <path d="M4 20 20 4M4 4h16v16"/>

@@ -226,6 +226,21 @@ function handheld(screen: Texture): Product {
 
 export async function createProduct(article: HTMLElement, screens?: HTMLCanvasElement[]): Promise<Product | undefined> {
   switch (article.id) {
+    case 'spbag': {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const { scene: bag } = await new GLTFLoader().loadAsync('/projects/spbag.glb');
+      // The sample is in metres, with its origin at the base.
+      bag.scale.setScalar(30);
+      bag.position.y = -3.15;
+      const object = new Group();
+      object.add(bag);
+      return {
+        object, width: 10, height: 8.6,
+        pose(t, x, y) {
+          object.rotation.set(0.16 + y * 0.28, -0.32 + x * 0.6 + t * 1.35, -0.06);
+        },
+      };
+    }
     case 'athone-sayate': return phone(screens);
     case 'dotesy': return tickets();
     case 'saferide':

@@ -6,13 +6,42 @@ export interface Study {
   figures: [string, string][];
   lab: [string, string, string];
   build: string;
-  nodes: { name: string; tech: string; title: string; detail: string; file: string }[];
+  nodes: { name: string; tech: string; title: string; detail: string; file?: string }[];
   outcome: string;
   next: string;
   posts: string[];
 }
 
 export const studies: Partial<Record<string, Study>> = {
+  spbag: {
+    intro: 'A bag boutique for Myanmar where shoppers can inspect a bag in 3D and staff can follow each order from checkout to dispatch.',
+    beats: [
+      {
+        title: 'How big is it, really?',
+        text: 'A small shoulder bag and a roomy tote can fill the same space in a product grid. Even a perfect photo leaves shoppers guessing about scale.',
+        detail: 'I used the Shwe sample to test a different view. Shoppers can turn the bag to see its depth, then place it beside a familiar object using augmented reality on supported phones.',
+        caption: '26 cm wide',
+      },
+      {
+        title: 'Who gets the last bag?',
+        text: 'A bank transfer takes time. If the last bag stays available while staff wait for payment, a second customer could order it too.',
+        detail: 'Checkout reserves the bag. Staff record the sale when it ships. If a transfer stays unpaid for 24 hours, the bag becomes available again.',
+        caption: '11 cm deep',
+      },
+    ],
+    figures: [['2 languages', 'Burmese and English'], ['26 cm', 'Shwe sample width'], ['24 hours', 'Unpaid transfer hold']],
+    lab: ['Size guide', 'What does 26 cm look like?', 'Compare the front of the Shwe sample with familiar objects at the same scale. The outline shows the outer dimensions, excluding the chain.'],
+    build: 'From shelf to shipment.',
+    nodes: [
+      { name: 'Storefront', tech: 'Next.js', title: 'One catalog in two languages', detail: 'Staff edit Burmese and English descriptions on one product. Switching languages keeps the same variants, stock and prices in kyat.' },
+      { name: 'Preview', tech: 'GLB + USDZ', title: 'Keep the scale consistent', detail: 'Both files come from the same geometry in metres. The browser uses GLB and Apple Quick Look opens the USDZ version.' },
+      { name: 'Checkout', tech: 'Supabase', title: 'Recheck the cart', detail: 'The server looks up current prices, delivery fees and available quantities before accepting an order.' },
+      { name: 'Dispatch', tech: 'Stock ledger', title: 'Count what leaves the shop', detail: 'Staff can see the difference between bags on the shelf and bags promised to customers. Shipping removes the reservation and records the stock movement.' },
+    ],
+    outcome: 'Working through the last-bag example made the inventory rules clearer. Staff need to know how many bags they can count on the shelf. Shoppers need to know how many they can still buy.',
+    next: 'I’d ask shoppers to estimate the size of a bag from photos, then repeat the exercise with the 3D preview and compare both estimates with the real bag.',
+    posts: [],
+  },
   'athone-sayate': {
     intro: 'A bilingual expense tracker that turns everyday purchases into a forecast you can check by hand.',
     beats: [

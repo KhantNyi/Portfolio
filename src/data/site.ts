@@ -115,6 +115,21 @@ export const site = {
 
   projects: [
     {
+      slug: 'spbag',
+      accent: '#dda968',
+      title: 'SPBag',
+      headline: ['A closer look', 'at every bag.'],
+      summary: 'Shop in Burmese or English, turn a bag in 3D and see it at full size in your space.',
+      description: 'A bilingual bag boutique for Myanmar with a shared workspace for inventory, orders and shipping.',
+      stackRationale: 'I built the storefront and staff tools in Next.js. Both read the same inventory in Supabase so each checkout updates what the next shopper can buy.',
+      tags: ['Next.js', 'TypeScript', 'Supabase', 'AR'],
+      year: '2026',
+      kind: 'E-commerce platform',
+      role: 'Design and development',
+      links: [{ label: 'Compare sizes', href: '/work/spbag/#demo' }],
+      cover: { type: 'image', src: '/projects/spbag.webp' },
+    },
+    {
       slug: 'athone-sayate',
       accent: '#e8744f',
       title: 'Athone Sayate',

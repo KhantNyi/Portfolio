@@ -6,12 +6,14 @@ import Poster from './Poster.astro';
 import ForecastLab from './ForecastLab.astro';
 import ReplayLab from './ReplayLab.astro';
 import PixelLab from './PixelLab.astro';
+import SizeLab from './SizeLab.astro';
 import TechStack from './TechStack.astro';
 import '../styles/study.css';
 
 interface Props { project: Project; index: number; study: Study }
 const { project: p, index, study: s } = Astro.props;
-const repo = p.links.find(l => l.label === 'Source code')!.href;
+const repo = p.links.find(l => l.label === 'Source code')?.href;
+const bag = p.slug === 'spbag';
 const posts = (await getCollection('blog')).filter(post => !post.data.draft && s.posts.includes(post.id));
 const finance = p.slug === 'athone-sayate';
 const safe = p.slug === 'saferide';
@@ -25,20 +27,26 @@ const code = (file: string) => repo + '/blob/main/' + file;
       <a class="back-link mono" href={`/#${p.slug}`}>← All work</a>
       <p class="kicker mono">0{index + 1} <span></span> {p.kind}</p>
       <h1 aria-label={p.title}>
-        {finance ? <>Athone <em>Sayate</em></> : safe ? <>Safe<em>Ride</em></> : <>Tabi<em>.</em></>}
+        {finance ? <>Athone <em>Sayate</em></> : safe ? <>Safe<em>Ride</em></> : bag ? <>SP<em>Bag</em></> : <>Tabi<em>.</em></>}
       </h1>
       <p class="lead">{s.intro}</p>
       <TechStack rationale={p.stackRationale} />
       <div class="case-links">
-        <a class="primary-link" href="#demo">{safe ? 'Explore replay' : finance ? 'Try the forecast' : 'Pixel studio'} ↓</a>
-        <a href={p.links[0].href} target="_blank" rel="noopener noreferrer">{p.links[0].label} ↗</a>
+        <a class="primary-link" href="#demo">{bag ? 'Compare sizes' : safe ? 'Explore replay' : finance ? 'Try the forecast' : 'Pixel studio'} ↓</a>
+        {!bag && <a href={p.links[0].href} target="_blank" rel="noopener noreferrer">{p.links[0].label} ↗</a>}
       </div>
       <p class="byline">{p.role} <span> / </span> {p.year}</p>
     </header>
 
     <div class="device" id={p.slug}>
       <div class="device-light"></div>
-      {finance ? (
+      {bag ? (
+        <div class="phone-canvas" data-bag>
+          <Poster project={p} index={index} eager />
+          <canvas aria-hidden="true"></canvas>
+          <div class="device-caption mono">Shwe sample · <span data-screen>20 cm tall</span></div>
+        </div>
+      ) : finance ? (
         <div class="phone-canvas">
           <svg class="orbits" viewBox="0 0 800 800" aria-hidden="true" fill="none" stroke="currentColor">
             {Array.from({length: 24}, (_, i) => (
@@ -99,14 +107,14 @@ const code = (file: string) => repo + '/blob/main/' + file;
       <p class="kicker mono">Interactive <span></span> {s.lab[0]}</p>
       <h2>{s.lab[1]}</h2>
       <p class="section-lead">{s.lab[2]}</p>
-      {finance ? <ForecastLab /> : safe ? <ReplayLab /> : <PixelLab />}
+      {bag ? <SizeLab /> : finance ? <ForecastLab /> : safe ? <ReplayLab /> : <PixelLab />}
     </div>
   </section>
 
   <section id="build" class="study-wrap build" data-chapter>
     <p class="kicker mono">Under the hood</p>
     <h2>{s.build}</h2>
-    <p class="build-intro">Choose a part to see the design decision and its source code.</p>
+    <p class="build-intro">Choose a part to see the design decision{repo && ' and its source code'}.</p>
     <div class="architecture">
       <div class="flow" role="group" aria-label="Explore each part of the system">
         {s.nodes.map((node, i) => (
@@ -124,7 +132,7 @@ const code = (file: string) => repo + '/blob/main/' + file;
       {s.nodes.map((node, n) => (
         <div class="node-copy" id={`node-${n}`}>
           <h3>{node.title}</h3>
-          <div><p>{node.detail}</p><a class="source" href={code(node.file)} target="_blank" rel="noopener noreferrer">View {node.file.split('/').pop()} on GitHub ↗</a></div>
+          <div><p>{node.detail}</p>{repo && node.file && <a class="source" href={code(node.file)} target="_blank" rel="noopener noreferrer">View {node.file.split('/').pop()} on GitHub ↗</a>}</div>
         </div>
       ))}
     </div>
@@ -158,9 +166,10 @@ const code = (file: string) => repo + '/blob/main/' + file;
       <div><h2>What I’d try next.</h2><p>{s.next}</p></div>
     </div>
     <div class="case-links">
-      {p.links.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
+      {p.links.map(link => <a href={link.href} target={link.href.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer">{link.label} {link.href.startsWith('/') ? '↑' : '↗'}</a>)}
     </div>
-    <p class="kicker mono">Related writing</p>
+    {bag && <p>SPBag simplified and resized <a class="source" href="https://sketchfab.com/3d-models/chanel-leather-bag-for-women-76b020e7137b4293b09b66c26091f42f">Chanel Leather Bag for Women</a> by alitural under <a class="source" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and created an AI-assisted preview from the render.</p>}
+    {posts.length > 0 && <p class="kicker mono">Related writing</p>}
     {posts.map(post => <a class="writing" href={`/blog/${post.id}/`}>{post.data.title} <span>→</span></a>)}
   </section>
   <nav class="study-nav" aria-label="Case study chapters">

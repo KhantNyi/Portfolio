@@ -11,7 +11,7 @@ export interface Shot {
   screen?: number;
 }
 
-// All four products share one transparent drawing surface and one lighting rig.
+// All products share one transparent drawing surface and one lighting rig.
 export function createStudio(canvas: HTMLCanvasElement, invalidate: () => void) {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) return;

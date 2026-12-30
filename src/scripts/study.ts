@@ -13,7 +13,9 @@ export function mountStudy(article: HTMLElement) {
   const photos = all<HTMLImageElement>('.snapshot img');
   const phone = find<HTMLCanvasElement>('.phone-canvas canvas');
   const scene = find<HTMLCanvasElement>('.miniature canvas');
-  const labels = phone ? ['Overview', 'Quick Add', 'Month ahead'] : ['Afternoon', 'Dusk', 'Night'];
+  const bag = device.querySelector('[data-bag]');
+  const labels = bag ? ['20 cm tall', '26 cm wide', '11 cm deep'] :
+    phone ? ['Overview', 'Quick Add', 'Month ahead'] : ['Afternoon', 'Dusk', 'Night'];
   let studio: ReturnType<typeof createStudio>;
   let fallback: HTMLCanvasElement[] = [];
   let landscape: ((progress: number) => void) | undefined;
@@ -60,7 +62,7 @@ export function mountStudy(article: HTMLElement) {
     }
     if (studio) {
       const bounds = phone.getBoundingClientRect();
-      studio.draw([{ article: device, bounds, screen: step, progress: -0.06 + progress * 0.24 }], x, y);
+      studio.draw([{ article: device, bounds, screen: step, progress: bag ? 0.2 - progress * 0.46 : -0.06 + progress * 0.24 }], x, y);
     }
     if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.005) requestDraw();
   }
@@ -76,9 +78,17 @@ export function mountStudy(article: HTMLElement) {
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   }
 
-  async function preparePhone() {
+  async function prepareDevice() {
     if (!phone) return;
     try {
+      if (bag) {
+        if (!reduced.matches && !studio) {
+          const { createStudio } = await import('./studio');
+          studio = createStudio(phone, requestDraw);
+          studio?.prepare(device);
+        }
+        return;
+      }
       if (!reduced.matches && !studio) {
         const [{ createStudio }, { phoneScreens }] = await Promise.all([import('./studio'), import('./phone-screens')]);
         studio = createStudio(phone, requestDraw);
@@ -101,14 +111,14 @@ export function mountStudy(article: HTMLElement) {
       // Leave the illustrated cover in place without WebGL.
     }
   }
-  void preparePhone();
+  void prepareDevice();
   if (scene) void import('./walk').then(({ createWalk }) => {
     landscape = createWalk(scene);
     requestDraw();
   });
   reduced.addEventListener('change', () => {
     if (reduced.matches) device.classList.remove('has-model');
-    void preparePhone();
+    void prepareDevice();
     requestDraw();
   });
 
