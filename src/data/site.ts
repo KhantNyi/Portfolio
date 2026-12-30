@@ -173,7 +173,7 @@ export const site = {
       headline: ['Real matches.', 'Play money.'],
       summary: 'Predict esports results, challenge friends and climb the leaderboard.',
       description:
-        'An esports prediction market web app with fantasy currency and a custom betting engine. Users can place bets on the outcome of esports matches, and the app uses a custom algorithm to calculate odds and payouts.',
+        'Dotesy lets friends predict match results with play money. The hard part was keeping the wallet correct when a player submits twice or two workers settle the same match.',
       stackRationale:
         'I chose Postgres on Supabase so a balance change and its ledger entry could succeed or fail together. GitHub Actions lets me check results about every ten minutes without running a server around the clock.',
       tags: ['Next.js', 'TypeScript', 'Supabase', 'Web Push'],

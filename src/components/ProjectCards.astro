@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 import Graphic from './Graphic.astro';
 import Illustration from './Illustration.astro';
 import TechStack from './TechStack.astro';
+import Engineering from './Engineering.astro';
 import type { Project } from '../data/site';
 
 interface Props { project: Project; index: number }
@@ -25,6 +26,7 @@ const story = p.story!;
         {p.tags.map((tag) => <li>{tag}</li>)}
       </ul>
       <div class="project-links">
+        <a href="#engineering">Engineering deep dive ↓</a>
         {p.links.map((link) => (
           <a href={link.href} target="_blank" rel="noopener noreferrer">
             {link.label} <span aria-hidden="true">↗</span>
@@ -105,4 +107,20 @@ const story = p.story!;
       </dl>
     </div>
   </section>
+  <Engineering project={p} />
+  <section class="reflection">
+    <h2>What I learned</h2>
+    <p>A client can lose its connection right after the database commits. The user sees a failed request, but the wallet has already changed. Keeping the same bet ID on retry lets the database recognize the original action.</p>
+    <h2>What I’d test next</h2>
+    <p>I’d interrupt the response just after a commit and retry from a second device. I’d check that both devices eventually show the same balance and that the ledger contains a single debit.</p>
+    <div class="project-links">
+      <a href="/blog/never-trust-the-price-the-browser-sends/">How the wallet checks a price →</a>
+      <a href="/blog/settling-bets-on-a-free-tier/">How settlement runs on a schedule →</a>
+    </div>
+  </section>
 </article>
+<style>
+  .reflection { border-top: 1px solid var(--line); margin-top: 4rem; padding-top: 1rem; }
+  .reflection h2 { font: 400 clamp(2rem, 4vw, 3.5rem)/1.1 var(--serif); margin: 2rem 0 1rem; }
+  .reflection p { max-width: 66ch; font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.58; color: #c5c3be; }
+</style>
