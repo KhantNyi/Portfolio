@@ -1,0 +1,100 @@
+﻿---
+const tours = [
+  {
+    title: 'Shop agent',
+    steps: [
+      ['initial', 'Start with no matches', 'The request asks for 20% off bags with at least five available units and no sales in 30 days. Nothing qualifies. The agent leaves prices alone.'],
+      ['proposal', 'Revise the request', '“Change to 7 days and make it 15% instead” keeps the five-unit minimum. The agent checks 2,500 orders and finds the Bagan Backpack and Putao Bucket Bag. Cancelled and returned orders do not count.'],
+      ['controls', 'Inspect the selection', 'Staff can see the exact date range, available quantities and filters behind the answer. The two bags have 49 and 23 available units. Reservations and inactive variants are excluded from that count.'],
+      ['exclude', 'Exclude backpacks', 'One instruction removes the backpack. All three Putao colors would drop from 68,000 to 57,800 MMK, leaving a minimum gross margin of 28%. The proposal still needs approval.'],
+      ['changes', 'Approve and verify', '“Go ahead” triggers a fresh check. SPBag saves the product and verifies each returned price. The expanded receipt lists Black, Terracotta and Cream. A failed save would stop the rest of a batch.'],
+      ['undo', 'Reverse the discount', 'After “undo” and confirmation, SPBag restores the prior prices. The same staff account can reverse the latest eligible receipt once while prices still match. Existing orders keep their original totals.'],
+    ],
+  },
+  {
+    title: 'Retail ERP',
+    steps: [
+      ['dashboard', 'Plan the day', 'The dashboard pairs sales trends with work waiting for staff. Three payments need checking, eight orders need confirmation and ten parcels are ready to ship.'],
+      ['purchase', 'Track incoming stock', 'Purchase order DEMO-PO-63 has 12 bags on the way from Baiyun Leather Goods. The order tracks goods, extra costs, landed cost and payment separately.'],
+      ['ledger', 'Trace a stock movement', 'Receiving, sales and corrections all appear in the ledger. A count reduced the sand Mya Tote by seven units, leaving two. Each row keeps the reference and unit cost.'],
+      ['orders', 'Route each payment', 'The first order uses cash on delivery and is waiting for confirmation. The next transfer is awaiting proof. The third order has proof ready for staff to verify.'],
+      ['settle', 'Reconcile courier cash', 'Bee Express owes 262,000 MMK for three delivered parcels. Another 422,000 MMK is still out for delivery. Staff select the delivered orders when recording the handover.'],
+      ['profit', 'Check profitability', 'December sales include 2,116,000 MMK still outstanding. The statement separates the cost of bags sold from operating expenses to explain net profit.'],
+      ['cash', 'Check cash on hand', 'The cash view starts with an opening balance and follows payments received and money spent. It shows what the shop owes suppliers alongside cash still due from couriers.'],
+    ],
+  },
+  {
+    title: 'Storefront',
+    steps: [
+      ['store', 'Browse the collection', 'The storefront opens in Burmese or English. Shoppers can browse by category or ask the shopping assistant to compare products.'],
+      ['product', 'Choose a color', 'The Cognac Inle Crossbody has two units left. The shopper can check delivery by township, compare colors and inspect the discounted price before adding it.'],
+      ['cart', 'Add one to the bag', 'The cart count changes to one and the storefront confirms the addition. The shopper stays on the product page.'],
+      ['checkout', 'Review payment and delivery', 'Checkout carries over the Cognac variant at 52,500 MMK. Delivery depends on the township. Shoppers can pay on delivery or upload a transfer receipt within 24 hours.'],
+    ],
+  },
+];
+---
+<div class="shop-tour">
+  <div class="choices" role="group" aria-label="SPBag walkthrough">
+    {tours.map((tour, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{tour.title}</button>)}
+  </div>
+  <div class="frames" aria-live="polite">
+    {tours.map((tour, i) => tour.steps.map(([file, title, detail], j) => (
+      <figure data-tour={i} hidden={i !== 0 || j !== 0}>
+        <figcaption>
+          <span class="mono">{tour.title} · {j + 1} / {tour.steps.length}</span>
+          <h3>{title}</h3>
+          <p>{detail}</p>
+        </figcaption>
+        <a href={`/projects/spbag/${file}.webp`} target="_blank" rel="noopener" aria-label={`Open full-size screenshot of ${title} in a new tab`}>
+          <img src={`/projects/spbag/${file}.webp`} loading="lazy" width="1920" height="1200" alt={`SPBag · ${title}`} />
+          <span>Full size ↗</span>
+        </a>
+      </figure>
+    )))}
+  </div>
+  <div class="steps">
+    <button type="button">← Back</button>
+    <button type="button">Next step →</button>
+  </div>
+</div>
+<style>
+  .shop-tour { background: #121211; padding: clamp(.85rem, 2.6vw, 2.5rem); border-radius: 1.25rem; border: 1px solid #ffffff20; }
+  .choices, .steps { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .steps { justify-content: space-between; }
+  .shop-tour button { border-radius: .65rem; font-size: clamp(.8rem, 1.2vw, 1rem); padding: .8rem clamp(.55rem, 1.45vw, 1.2rem); background: #ffffff0d; }
+  .shop-tour button:hover { background: #ffffff24; }
+  .shop-tour button[aria-pressed=true], .steps button:last-child { color: #151310; background: var(--pa); }
+  .steps button:disabled { opacity: .4; cursor: default; }
+  figure:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(15rem, 1fr); gap: clamp(1rem, 2.5vw, 3rem); align-items: center; margin: 1.6rem 0; }
+  figcaption { grid-column: 2; grid-row: 1; }
+  figcaption h3 { margin: .8rem 0; font-size: clamp(1.6rem, 2.4vw, 2.8rem); }
+  figcaption p { font-size: 1rem; line-height: 1.55; }
+  figure a { position: relative; display: block; cursor: zoom-in; }
+  figure a span { position: absolute; right: .5rem; bottom: .5rem; background: #111e; color: white; border-radius: .5rem; padding: .45rem .7rem; font-size: .8rem; }
+  figure img { width: 100%; height: auto; border-radius: .65rem; display: block; }
+  @media(max-width: 900px) {
+    figure:not([hidden]) { grid-template-columns: 1fr; }
+    figcaption { grid-column: 1; grid-row: 2; }
+  }
+</style>
+<script>
+  const tour = document.querySelector('.shop-tour')!;
+  const choices = tour.querySelectorAll('button[aria-pressed]');
+  const frames = tour.querySelectorAll<HTMLElement>('figure');
+  const [back, next] = tour.querySelectorAll<HTMLButtonElement>('.steps button');
+  let current = 0, step = 0;
+  function show(index: number, position: number) {
+    current = index;
+    const sequence = [...frames].filter(frame => frame.dataset.tour === String(index));
+    step = position % sequence.length;
+    choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)));
+    frames.forEach(frame => { frame.hidden = frame !== sequence[step]; });
+    back.disabled = step === 0;
+    next.textContent = step === sequence.length - 1 ? 'Start again ↻' : 'Next step →';
+  }
+  choices.forEach((button, i) => button.addEventListener('click', () => show(i, 0)));
+  back.addEventListener('click', () => show(current, step - 1));
+  next.addEventListener('click', () => show(current, step + 1));
+  show(0, 0);
+</script>

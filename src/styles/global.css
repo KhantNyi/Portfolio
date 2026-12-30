@@ -279,10 +279,6 @@ em {
 }
 
 /* ---------- Project posters ---------- */
-#spbag .cover-img {
-  object-fit: contain;
-  background: #231e1a;
-}
 
 .poster {
   position: absolute;

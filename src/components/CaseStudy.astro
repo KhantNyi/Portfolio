@@ -6,7 +6,7 @@ import Poster from './Poster.astro';
 import ForecastLab from './ForecastLab.astro';
 import ReplayLab from './ReplayLab.astro';
 import PixelLab from './PixelLab.astro';
-import SizeLab from './SizeLab.astro';
+import ShopLab from './ShopLab.astro';
 import TechStack from './TechStack.astro';
 import '../styles/study.css';
 
@@ -18,7 +18,7 @@ const posts = (await getCollection('blog')).filter(post => !post.data.draft && s
 const finance = p.slug === 'athone-sayate';
 const safe = p.slug === 'saferide';
 const sections = ['Overview', 'Story', 'Demo', 'Build', 'Notes'];
-const screens = ['Replay', ...s.beats.map(b => b.caption)];
+const screens = [bag ? 'Discount proposal' : 'Replay', ...s.beats.map(b => b.caption)];
 const code = (file: string) => repo + '/blob/main/' + file;
 ---
 <article class="case" data-study={p.slug} style={`--pa:${p.accent}`}>
@@ -32,7 +32,7 @@ const code = (file: string) => repo + '/blob/main/' + file;
       <p class="lead">{s.intro}</p>
       <TechStack rationale={p.stackRationale} />
       <div class="case-links">
-        <a class="primary-link" href="#demo">{bag ? 'Compare sizes' : safe ? 'Explore replay' : finance ? 'Try the forecast' : 'Pixel studio'} ↓</a>
+        <a class="primary-link" href="#demo">{bag ? 'Follow the agent' : safe ? 'Explore replay' : finance ? 'Try the forecast' : 'Pixel studio'} ↓</a>
         {!bag && <a href={p.links[0].href} target="_blank" rel="noopener noreferrer">{p.links[0].label} ↗</a>}
       </div>
       <p class="byline">{p.role} <span> / </span> {p.year}</p>
@@ -40,13 +40,7 @@ const code = (file: string) => repo + '/blob/main/' + file;
 
     <div class="device" id={p.slug}>
       <div class="device-light"></div>
-      {bag ? (
-        <div class="phone-canvas" data-bag>
-          <Poster project={p} index={index} eager />
-          <canvas aria-hidden="true"></canvas>
-          <div class="device-caption mono">Shwe sample · <span data-screen>20 cm tall</span></div>
-        </div>
-      ) : finance ? (
+      {finance ? (
         <div class="phone-canvas">
           <svg class="orbits" viewBox="0 0 800 800" aria-hidden="true" fill="none" stroke="currentColor">
             {Array.from({length: 24}, (_, i) => (
@@ -57,19 +51,23 @@ const code = (file: string) => repo + '/blob/main/' + file;
           <canvas aria-hidden="true"></canvas>
           <div class="device-caption mono">Sample data <span>·</span> <span data-screen>Overview</span></div>
         </div>
-      ) : safe ? (
+      ) : safe || bag ? (
         <div class="console-ui">
           <div class="console-wire"></div>
-          <button type="button" class="snapshot" aria-label="Enlarge SafeRide screenshot">
+          <button type="button" class="snapshot" aria-label={`Enlarge ${p.title} screenshot`}>
             {screens.map((name, n) => (
-              <img src={`/projects/saferide/${name.toLowerCase()}.png`} alt={`SafeRide ${name} screen`} width={n === 0 ? 758 : 1440} height={n === 0 ? 820 : 1050} class:list={{current: n === 0}} />
+              <img
+                src={bag ? '/projects/spbag/' + ['proposal', 'exclude', 'changes'][n] + '.webp' : '/projects/saferide/' + name.toLowerCase() + '.png'}
+                data-screen-name={name} alt={p.title + ' ' + name + ' screen'}
+                width={bag ? 1920 : n === 0 ? 758 : 1440} height={bag ? 1200 : n === 0 ? 820 : 1050}
+                class:list={{current: n === 0}} />
             ))}
             <span aria-hidden="true">↗</span>
           </button>
-          <div class="device-caption mono">Screenshot <span>·</span> <span data-screen>Replay</span></div>
-          <dialog class="lightbox" aria-label="SafeRide interface">
+          <div class="device-caption mono">Screenshot <span>·</span> <span data-screen>{screens[0]}</span></div>
+          <dialog class="lightbox" aria-label={p.title + ' interface'}>
             <form method="dialog"><button>Close ×</button></form>
-            <img alt="SafeRide interface" />
+            <img alt={p.title + ' interface'} />
           </dialog>
         </div>
       ) : (
@@ -104,10 +102,10 @@ const code = (file: string) => repo + '/blob/main/' + file;
 
   <section id="demo" class="demo-band" data-chapter>
     <div class="study-wrap">
-      <p class="kicker mono">Interactive <span></span> {s.lab[0]}</p>
+      <p class="kicker mono">{bag ? 'Recorded walkthroughs' : 'Interactive'} <span></span> {s.lab[0]}</p>
       <h2>{s.lab[1]}</h2>
       <p class="section-lead">{s.lab[2]}</p>
-      {bag ? <SizeLab /> : finance ? <ForecastLab /> : safe ? <ReplayLab /> : <PixelLab />}
+      {bag ? <ShopLab /> : finance ? <ForecastLab /> : safe ? <ReplayLab /> : <PixelLab />}
     </div>
   </section>
 
@@ -168,7 +166,6 @@ const code = (file: string) => repo + '/blob/main/' + file;
     <div class="case-links">
       {p.links.map(link => <a href={link.href} target={link.href.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer">{link.label} {link.href.startsWith('/') ? '↑' : '↗'}</a>)}
     </div>
-    {bag && <p>SPBag simplified and resized <a class="source" href="https://sketchfab.com/3d-models/chanel-leather-bag-for-women-76b020e7137b4293b09b66c26091f42f">Chanel Leather Bag for Women</a> by alitural under <a class="source" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and created an AI-assisted preview from the render.</p>}
     {posts.length > 0 && <p class="kicker mono">Related writing</p>}
     {posts.map(post => <a class="writing" href={`/blog/${post.id}/`}>{post.data.title} <span>→</span></a>)}
   </section>
