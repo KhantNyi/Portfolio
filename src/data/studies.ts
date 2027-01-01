@@ -17,9 +17,9 @@ export const studies: Partial<Record<string, Study>> = {
     intro: 'Ask SPBag which bags to discount. Its shop agent checks what sold, what’s still in stock and how much margin each proposed price would leave.',
     beats: [
       {
-        title: '“Exclude backpacks.”',
-        text: 'Two bags qualify for the promotion. The shop manager wants to keep backpacks at full price. Those two words should narrow the list without losing the seven-day sales window, the five-unit minimum or the 15% discount.',
-        detail: 'I keep the filters and the records behind each proposal together. The agent can revise the selection locally, so staff can see exactly what changed without another call to Gemini. Only the Putao Bucket Bag remains.',
+        title: 'Which bags should go on sale?',
+        text: 'The idea for SPBag’s shop agent came from a question that sounds easy until you try to answer it. A bag might have gone a week without a sale because it sold out. I wanted staff to see sales, available stock and profit margins together before picking a discount.',
+        detail: 'Then comes the follow-up. “Exclude backpacks” should keep the seven-day window, the five-unit minimum and the 15% discount. The agent saves the filters with the proposal so it can make that edit locally. Here, only the Putao Bucket Bag remains.',
         caption: 'Revised selection',
       },
       {
@@ -46,8 +46,8 @@ export const studies: Partial<Record<string, Study>> = {
     intro: 'A bilingual expense tracker that turns everyday purchases into a forecast you can check by hand.',
     beats: [
       {
-        title: 'What did I just spend?',
-        text: 'I built Athone Sayate to track my own spending. The moment that mattered most was right after paying for something. If finding the right category took too long, I’d put it off.',
+        title: 'I’ll log it later.',
+        text: 'I wanted to keep track of my spending, but I kept putting off the smallest entries. I’d pay for a coffee, start looking for the right category and decide it could wait. I built Athone Sayate around those few seconds after paying.',
         detail: 'Quick Add counts how often each category and subcategory came up in the last 90 days. A regular coffee order quietly moves up the list. The same screen works in English and Myanmar.',
         caption: 'Quick Add',
       },
@@ -96,8 +96,8 @@ export const studies: Partial<Record<string, Study>> = {
     beats: [
       {
         title: 'How much can one frame tell you?',
-        text: 'A distant rider may occupy just a few pixels. In one frame, hair can look like a helmet. The next frame might give a completely different answer.',
-        detail: 'For this senior project, the unit of work became a rider’s passage through the scene. SafeRide follows the motorcycle across frames, gathers multiple observations and lets a person inspect the evidence.',
+        text: 'For my senior project, I wanted to see whether we could spot riders without helmets in campus road footage. The tricky part was distance. A rider’s head might be only a few pixels across, and in a still image, hair can look a lot like a helmet.',
+        detail: 'A few frames later, the same rider might be close enough to see clearly. That gave me a way to approach the problem. SafeRide follows each motorcycle through the shot and saves the sequence for a person to review.',
         caption: 'Upload',
       },
       {
@@ -145,8 +145,8 @@ export const studies: Partial<Record<string, Study>> = {
     beats: [
       {
         title: 'I wanted to go back.',
-        text: 'After my trip to Japan I wanted to recreate the feeling of wandering without a plan. In Tabi there’s no countdown, no score to chase and no wrong turn.',
-        detail: 'You can start in Bangkok, check in at Suvarnabhumi and fly to Tokyo, or begin at Haneda. The little rituals of a trip are part of the game. Buying a ticket and waiting on a platform are worth lingering over.',
+        text: 'When I got back from Japan, I missed wandering around without a plan. I wanted to capture the feeling of getting off a train and picking a street just because it looked interesting. That’s where Tabi started.',
+        detail: 'I made the little rituals of travel part of the game. You can check in at Suvarnabhumi in Bangkok and fly to Tokyo, buy a train ticket and linger on the platform. There’s no timer, so you can always take the long way.',
         caption: 'Dusk',
       },
       {

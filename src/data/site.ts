@@ -173,7 +173,7 @@ export const site = {
       headline: ['Real matches.', 'Play money.'],
       summary: 'Predict esports results, challenge friends and climb the leaderboard.',
       description:
-        'Dotesy lets friends predict match results with play money. The hard part was keeping the wallet correct when a player submits twice or two workers settle the same match.',
+        'I wanted a reason to care about an esports match even when I had no favorite team. Picking a winner before the first round gave me someone to root for. I built Dotesy so friends could make their picks with play money and see who called it right.',
       stackRationale:
         'I chose Postgres on Supabase so a balance change and its ledger entry could succeed or fail together. GitHub Actions lets me check results about every ten minutes without running a server around the clock.',
       tags: ['Next.js', 'TypeScript', 'Supabase', 'Web Push'],
